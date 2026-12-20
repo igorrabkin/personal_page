@@ -38,24 +38,24 @@ body { margin: 0; background: var(--color-sand); color: var(--color-ink); font-f
 }
 .hero { --matte: var(--wide); }
 /* Between tablet and desktop shapes the sides are cropped, so aim left: Igor moves right, clear of the words. */
-@media (max-aspect-ratio: 3/2) { .hero { --focus: 12%; } .hero ul.copy { display: none; } }
+@media (max-aspect-ratio: 3/2) { .hero { --focus: 18%; } .hero ul.copy { display: none; } }
 @media (max-aspect-ratio: 5/4) {
   .hero { --matte: var(--phone); --focus: 50%; }
   .word span { font-size: min(37vw, 30svh); }
 }
 
-/* A patch of sunlit sand under the words, for contrast. Cut by the same outline, so it lights the sand and never Igor. */
-.light { position: absolute; inset: 0; mask: var(--matte) var(--focus, 50%) 50% / cover no-repeat; }
-.light::before {
-  content: ""; position: absolute; left: -14rem; bottom: -14rem; width: max(62rem, 58vw); height: max(44rem, 72svh);
-  background: radial-gradient(closest-side, rgb(243 230 204 / .92) 35%, rgb(243 230 204 / .7) 62%, rgb(243 230 204 / 0));
-}
+.font-display { font-variation-settings: "opsz" 30; } /* sturdier hairlines than the size would choose */
+/* The picture's sand runs into the page's. */
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 9rem; background: linear-gradient(transparent, var(--color-sand)); pointer-events: none; }
+
+/* Soft sunlight on the sand behind the words, for contrast. It follows the words, so it stays off Igor while he moves. */
+.words::before { content: ""; position: absolute; z-index: -1; inset: 0 -2rem -6rem -6rem; background: linear-gradient(rgb(243 230 204 / .9) 45%, var(--color-sand) 72%); filter: blur(2.75rem); pointer-events: none; }
 
 /* Who shows when. Nothing is hidden unless index.html found that an entrance will play. */
 .first, .stage video { visibility: hidden; }
 html[data-motion="clip"] .hero:not([data-phase="rest"]) :is(.first, video) { visibility: visible; }
 .arrive { transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-html[data-motion="clip"] .hero:is([data-phase="entering"], [data-phase="words"]) .word,
+html[data-motion="clip"] .hero:is([data-phase="entering"], [data-phase="cards"]) .word,
 html[data-motion="clip"] .hero[data-phase="entering"] .copy { opacity: 0; transform: translateY(14px); transition: none; }
 
 .notch { clip-path: polygon(0 0, 46% 0, 54% 14px, 100% 14px, 100% 100%, 54% 100%, 46% calc(100% - 14px), 0 calc(100% - 14px)); }
