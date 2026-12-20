@@ -38,7 +38,7 @@ body { margin: 0; background: var(--color-sand); color: var(--color-ink); font-f
 }
 .hero { --matte: var(--wide); }
 /* Between tablet and desktop shapes the sides are cropped, so aim left: Igor moves right, clear of the words. */
-@media (max-aspect-ratio: 3/2) { .hero { --focus: 18%; } .hero ul.copy { display: none; } }
+@media (max-aspect-ratio: 3/2) { .hero { --focus: 22%; } .hero ul.copy { display: none; } }
 @media (max-aspect-ratio: 5/4) {
   .hero { --matte: var(--phone); --focus: 50%; }
   .word span { font-size: min(37vw, 30svh); }
