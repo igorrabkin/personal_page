@@ -1,42 +1,66 @@
 @import "tailwindcss";
 
+/* Latin files only: the packages' own stylesheets add six more per family. */
+@font-face { font-family: "Bodoni Moda"; font-weight: 400 900; font-display: swap; src: url("@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); }
+
 @theme {
   --color-shell: #b81a16;
   --color-shell-deep: #7c1013;
-  --color-leg: #e0623a;
+  --color-coral: #f6a58f;
   --color-ink: #0b2a33;
   --color-deep: #0f3b47;
   --color-teal: #3e9aa6;
   --color-foam: #eaf6f2;
   --color-sand: #e6d8bf;
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
-  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, serif;
+  --font-sans: "Hanken Grotesk", system-ui, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--color-sand); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-:focus-visible { outline: 3px solid var(--color-shell); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-foam); border-radius: 4px; }
+.on-dark :focus-visible { outline-color: var(--color-foam); box-shadow: none; }
 
-/* The stage: clip, still and wordmark share one box, so they always crop alike. */
+/* The stage: clip, stills and wordmark share one box, so they always crop alike. */
 .stage { position: absolute; inset: 0; overflow: hidden; }
-.stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
+.stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50%) 50%; }
 
 /* The word is cut by Igor's outline, so it stands behind him and nothing is drawn twice. */
 .word {
   position: absolute; inset: 0; display: grid; justify-items: center; align-items: start;
-  mask-image: var(--wide); mask-size: cover; mask-position: var(--focus, 50% 50%); mask-repeat: no-repeat;
+  mask: var(--matte) var(--focus, 50%) 50% / cover no-repeat;
 }
 .word span {
   font-family: var(--font-display); font-weight: 700; line-height: .78; letter-spacing: -.005em; font-size: min(32vw, 52svh); margin-top: 12svh; padding-inline: .05em;
   color: transparent; background: linear-gradient(#f6fffb 20%, rgb(246 255 251 / .72) 62%, rgb(246 255 251 / 0) 96%); background-clip: text;
 }
-@media (max-aspect-ratio: 4/5) { .word { mask-image: var(--phone); } .word span { font-size: 37vw; } }
+.hero { --matte: var(--wide); }
+/* Between tablet and desktop shapes the sides are cropped, so aim left: Igor moves right, clear of the words. */
+@media (max-aspect-ratio: 3/2) { .hero { --focus: 12%; } .hero ul.copy { display: none; } }
+@media (max-aspect-ratio: 5/4) {
+  .hero { --matte: var(--phone); --focus: 50%; }
+  .word span { font-size: min(37vw, 30svh); }
+}
+
+/* A patch of sunlit sand under the words, for contrast. Cut by the same outline, so it lights the sand and never Igor. */
+.light { position: absolute; inset: 0; mask: var(--matte) var(--focus, 50%) 50% / cover no-repeat; }
+.light::before {
+  content: ""; position: absolute; left: -14rem; bottom: -14rem; width: max(62rem, 58vw); height: max(44rem, 72svh);
+  background: radial-gradient(closest-side, rgb(243 230 204 / .92) 35%, rgb(243 230 204 / .7) 62%, rgb(243 230 204 / 0));
+}
+
+/* Who shows when. Nothing is hidden unless index.html found that an entrance will play. */
+.first, .stage video { visibility: hidden; }
+html[data-motion="clip"] .hero:not([data-phase="rest"]) :is(.first, video) { visibility: visible; }
+.arrive { transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+html[data-motion="clip"] .hero:is([data-phase="entering"], [data-phase="words"]) .word,
+html[data-motion="clip"] .hero[data-phase="entering"] .copy { opacity: 0; transform: translateY(14px); transition: none; }
 
 .notch { clip-path: polygon(0 0, 46% 0, 54% 14px, 100% 14px, 100% 100%, 54% 100%, 46% calc(100% - 14px), 0 calc(100% - 14px)); }
 
-.arrive { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.arrive.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .arrive { transition: none; transform: none; }
+  .arrive { transition: none; }
 }
